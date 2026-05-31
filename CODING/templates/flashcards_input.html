@@ -1,0 +1,924 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Generate Flashcards - Educraft</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary-color: #10b981;
+            --primary-dark: #059669;
+            --secondary-color: #34d399;
+            --accent-color: #059669;
+            --success-color: #10b981;
+            --warning-color: #f59e0b;
+            --danger-color: #ef4444;
+            --text-dark: #f8fafc;
+            --text-light: #94a3b8;
+            --bg-light: rgba(16, 185, 129, 0.1);
+            --bg-white: rgba(0, 0, 0, 0.2);
+            --border-color: rgba(16, 185, 129, 0.3);
+            --card-bg: #1e293b;
+            --green-glow: 0 0 30px rgba(16, 185, 129, 0.3);
+            --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+            --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+            --shadow-xl: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #020617 0%, #0a0f1d 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        /* Animated background elements */
+        .bg-decoration {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(60px);
+            opacity: 0.4;
+            animation: float 25s infinite ease-in-out;
+        }
+
+        .bg-decoration-1 {
+            width: 400px;
+            height: 400px;
+            background: linear-gradient(135deg, #34d399, #059669);
+            top: -200px;
+            left: -200px;
+            animation-delay: 0s;
+        }
+
+        .bg-decoration-2 {
+            width: 350px;
+            height: 350px;
+            background: linear-gradient(135deg, #34d399, #10b981);
+            bottom: -175px;
+            right: -175px;
+            animation-delay: 8s;
+        }
+
+        .bg-decoration-3 {
+            width: 300px;
+            height: 300px;
+            background: linear-gradient(135deg, #10b981, #34d399);
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            animation-delay: 15s;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translate(0, 0) rotate(0deg) scale(1); }
+            25% { transform: translate(50px, -50px) rotate(90deg) scale(1.1); }
+            50% { transform: translate(-30px, 30px) rotate(180deg) scale(0.9); }
+            75% { transform: translate(30px, 50px) rotate(270deg) scale(1.05); }
+        }
+
+        .container {
+            width: 100%;
+            max-width: 800px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .card {
+            background: var(--card-bg);
+            border-radius: 24px;
+            box-shadow: var(--green-glow);
+            padding: 48px;
+            animation: slideUp 0.6s ease-out;
+            border: 1px solid rgba(16, 185, 129, 0.4);
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(40px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .logo-section {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        .logo {
+            width: 64px;
+            height: 64px;
+            background: linear-gradient(135deg, var(--primary-color), var(--accent-color));
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 10px 25px -5px rgba(16, 185, 129, 0.35);
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        .logo i {
+            font-size: 32px;
+            color: white;
+        }
+
+        h2 {
+            font-size: 32px;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 12px;
+        }
+
+        .subtitle {
+            color: var(--text-light);
+            font-size: 16px;
+            line-height: 1.6;
+            max-width: 500px;
+            margin: 0 auto;
+        }
+
+        .form-container {
+            position: relative;
+        }
+
+        .input-section {
+            margin-bottom: 32px;
+        }
+
+        .input-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+        }
+
+        .input-label {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: var(--text-dark);
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        .input-label i {
+            color: var(--primary-color);
+        }
+
+        .char-count {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 12px;
+            color: var(--text-light);
+        }
+
+        .char-count .count {
+            font-weight: 600;
+            color: var(--primary-color);
+        }
+
+        .textarea-wrapper {
+            position: relative;
+            background: var(--bg-light);
+            border-radius: 16px;
+            padding: 4px;
+            transition: all 0.3s ease;
+        }
+
+        .textarea-wrapper:focus-within {
+            background: linear-gradient(135deg, rgba(16, 185, 129, 0.1), rgba(5, 150, 105, 0.1));
+            box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.2);
+        }
+
+        textarea {
+            width: 100%;
+            min-height: 300px;
+            padding: 20px;
+            border: none;
+            border-radius: 12px;
+            background: var(--bg-white);
+            color: var(--text-dark);
+            font-size: 15px;
+            line-height: 1.6;
+            resize: vertical;
+            font-family: inherit;
+            transition: all 0.3s ease;
+        }
+
+        textarea:focus {
+            outline: none;
+            box-shadow: none;
+        }
+
+        textarea::placeholder {
+            color: #9ca3af;
+            font-style: italic;
+        }
+
+        .toolbar {
+            display: flex;
+            gap: 12px;
+            margin-top: 16px;
+            flex-wrap: wrap;
+        }
+
+        .tool-btn {
+            padding: 8px 16px;
+            background: var(--bg-white);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            color: var(--text-dark);
+            font-size: 13px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .tool-btn:hover {
+            background: var(--primary-color);
+            color: white;
+            border-color: var(--primary-color);
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-md);
+        }
+
+        .tool-btn i {
+            font-size: 14px;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 16px;
+            margin-bottom: 32px;
+        }
+
+        .generate-btn {
+            flex: 1;
+            padding: 16px 32px;
+            background: linear-gradient(135deg, var(--primary-color), var(--accent-color));
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .generate-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+            transition: left 0.5s ease;
+        }
+
+        .generate-btn:hover::before {
+            left: 100%;
+        }
+
+        .generate-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 15px 30px -10px rgba(99, 102, 241, 0.4);
+        }
+
+        .generate-btn:active {
+            transform: translateY(0);
+        }
+
+        .generate-btn.loading {
+            pointer-events: none;
+            opacity: 0.8;
+        }
+
+        .generate-btn.loading .btn-text {
+            opacity: 0;
+        }
+
+        .spinner {
+            position: absolute;
+            width: 20px;
+            height: 20px;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-top-color: white;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .generate-btn.loading .spinner {
+            opacity: 1;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .clear-btn {
+            padding: 16px 24px;
+            background: var(--bg-white);
+            color: var(--text-dark);
+            border: 2px solid var(--border-color);
+            border-radius: 12px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .clear-btn:hover {
+            background: var(--danger-color);
+            color: white;
+            border-color: var(--danger-color);
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-md);
+        }
+
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 20px;
+            margin-bottom: 32px;
+            padding: 24px;
+            background: linear-gradient(135deg, rgba(16, 185, 129, 0.05), rgba(5, 150, 105, 0.05));
+            border-radius: 16px;
+        }
+
+        .feature-item {
+            text-align: center;
+            padding: 16px;
+            background: var(--bg-white);
+            border-radius: 12px;
+            transition: all 0.3s ease;
+        }
+
+        .feature-item:hover {
+            transform: translateY(-4px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .feature-icon {
+            width: 48px;
+            height: 48px;
+            background: linear-gradient(135deg, var(--primary-color), var(--accent-color));
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 12px;
+            color: white;
+            font-size: 20px;
+        }
+
+        .feature-title {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--text-dark);
+            margin-bottom: 4px;
+        }
+
+        .feature-desc {
+            font-size: 12px;
+            color: var(--text-light);
+        }
+
+        .back-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            color: var(--text-light);
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            padding: 10px 20px;
+            border-radius: 8px;
+        }
+
+        .back-link:hover {
+            background: rgba(16, 185, 129, 0.1);
+            color: var(--primary-color);
+            transform: translateX(-4px);
+        }
+
+        .sample-texts {
+            margin-top: 24px;
+            padding: 20px;
+            background: var(--bg-light);
+            border-radius: 12px;
+        }
+
+        .sample-title {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--text-dark);
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .sample-title i {
+            color: var(--warning-color);
+        }
+
+        .sample-options {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .sample-btn {
+            padding: 8px 16px;
+            background: var(--bg-white);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            color: var(--text-dark);
+            font-size: 13px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .sample-btn:hover {
+            background: var(--warning-color);
+            color: white;
+            border-color: var(--warning-color);
+        }
+
+        /* Toast notification */
+        .toast {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            background: var(--card-bg);
+            padding: 16px 24px;
+            border-radius: 12px;
+            box-shadow: var(--green-glow);
+            border: 1px solid rgba(16, 185, 129, 0.4);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            transform: translateX(400px);
+            transition: transform 0.3s ease;
+            z-index: 1000;
+            min-width: 300px;
+        }
+
+        .toast.show {
+            transform: translateX(0);
+        }
+
+        .toast.success {
+            border-left: 4px solid var(--success-color);
+        }
+
+        .toast.error {
+            border-left: 4px solid var(--danger-color);
+        }
+
+        .toast.info {
+            border-left: 4px solid var(--primary-color);
+        }
+
+        .toast-icon {
+            font-size: 20px;
+        }
+
+        .toast.success .toast-icon {
+            color: var(--success-color);
+        }
+
+        .toast.error .toast-icon {
+            color: var(--danger-color);
+        }
+
+        .toast.info .toast-icon {
+            color: var(--primary-color);
+        }
+
+        .toast-content {
+            flex: 1;
+        }
+
+        .toast-title {
+            font-weight: 600;
+            color: var(--text-dark);
+            margin-bottom: 2px;
+        }
+
+        .toast-message {
+            font-size: 14px;
+            color: var(--text-light);
+        }
+
+        @media (max-width: 768px) {
+            .card {
+                padding: 32px 24px;
+            }
+
+            h2 {
+                font-size: 28px;
+            }
+
+            .features-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .action-buttons {
+                flex-direction: column;
+            }
+
+            .toolbar {
+                justify-content: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Animated background decorations -->
+    <div class="bg-decoration bg-decoration-1"></div>
+    <div class="bg-decoration bg-decoration-2"></div>
+    <div class="bg-decoration bg-decoration-3"></div>
+
+    <div class="container">
+        <div class="card">
+            <div class="header">
+                <div class="logo-section">
+                    <div class="logo">
+                        <i class="fas fa-layer-group"></i>
+                    </div>
+                </div>
+                <h2>Flashcard Generator</h2>
+                <p class="subtitle">
+                    <i class="fas fa-magic"></i>
+                    Transform your text into interactive flashcards for effective learning and revision
+                </p>
+            </div>
+
+            <form method="POST" id="flashcardForm">
+                <div class="input-section">
+                    <div class="input-header">
+                        <label class="input-label">
+                            <i class="fas fa-pen-fancy"></i>
+                            Input Text
+                        </label>
+                        <div class="char-count">
+                            <span class="count">0</span>
+                            <span>/ 5000 characters</span>
+                        </div>
+                    </div>
+                    
+                    <div class="textarea-wrapper">
+                        <textarea 
+                            name="text" 
+                            id="textInput"
+                            placeholder="Paste your summarized text, lecture notes, or study material here...&#10;&#10;Example:&#10;Photosynthesis is the process by which plants convert light energy into chemical energy. This process occurs in chloroplasts and involves the conversion of carbon dioxide and water into glucose and oxygen. The light-dependent reactions capture energy from sunlight, while the Calvin cycle uses this energy to produce sugars."
+                            maxlength="5000"
+                            required
+                        ></textarea>
+                    </div>
+
+                    <div class="toolbar">
+                        <button type="button" class="tool-btn" onclick="formatText('bold')">
+                            <i class="fas fa-bold"></i> Bold
+                        </button>
+                        <button type="button" class="tool-btn" onclick="formatText('italic')">
+                            <i class="fas fa-italic"></i> Italic
+                        </button>
+                        <button type="button" class="tool-btn" onclick="clearText()">
+                            <i class="fas fa-eraser"></i> Clear
+                        </button>
+                        <button type="button" class="tool-btn" onclick="copyText()">
+                            <i class="fas fa-copy"></i> Copy
+                        </button>
+                        <button type="button" class="tool-btn" onclick="pasteText()">
+                            <i class="fas fa-paste"></i> Paste
+                        </button>
+                    </div>
+                </div>
+
+                <div class="action-buttons">
+                    <button type="submit" class="generate-btn" id="generateBtn">
+                        <span class="btn-text">
+                            <i class="fas fa-sparkles"></i>
+                            Generate Flashcards
+                        </span>
+                        <div class="spinner"></div>
+                    </button>
+                    <button type="button" class="clear-btn" onclick="clearAll()">
+                        <i class="fas fa-trash-alt"></i>
+                        Clear All
+                    </button>
+                </div>
+            </form>
+
+            <div class="features-grid">
+                <div class="feature-item">
+                    <div class="feature-icon">
+                        <i class="fas fa-brain"></i>
+                    </div>
+                    <div class="feature-title">AI-Powered</div>
+                    <div class="feature-desc">Smart extraction of key concepts</div>
+                </div>
+                <div class="feature-item">
+                    <div class="feature-icon">
+                        <i class="fas fa-clock"></i>
+                    </div>
+                    <div class="feature-title">Instant Results</div>
+                    <div class="feature-desc">Generate in seconds</div>
+                </div>
+                <div class="feature-item">
+                    <div class="feature-icon">
+                        <i class="fas fa-sync-alt"></i>
+                    </div>
+                    <div class="feature-title">Customizable</div>
+                    <div class="feature-desc">Edit and refine cards</div>
+                </div>
+                <div class="feature-item">
+                    <div class="feature-icon">
+                        <i class="fas fa-download"></i>
+                    </div>
+                    <div class="feature-title">Export Ready</div>
+                    <div class="feature-desc">Download in multiple formats</div>
+                </div>
+            </div>
+
+            <div class="sample-texts">
+                <div class="sample-title">
+                    <i class="fas fa-lightbulb"></i>
+                    Try with sample text:
+                </div>
+                <div class="sample-options">
+                    <button type="button" class="sample-btn" onclick="loadSample('biology')">
+                        Biology Topic
+                    </button>
+                    <button type="button" class="sample-btn" onclick="loadSample('history')">
+                        Historical Event
+                    </button>
+                    <button type="button" class="sample-btn" onclick="loadSample('chemistry')">
+                        Chemistry Concept
+                    </button>
+                    <button type="button" class="sample-btn" onclick="loadSample('physics')">
+                        Physics Formula
+                    </button>
+                </div>
+            </div>
+
+            <div style="text-align: center;">
+                <a href="{{ url_for('dashboard') }}" class="back-link">
+                    <i class="fas fa-arrow-left"></i>
+                    Back to Dashboard
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast notification -->
+    <div class="toast" id="toast">
+        <i class="toast-icon fas"></i>
+        <div class="toast-content">
+            <div class="toast-title"></div>
+            <div class="toast-message"></div>
+        </div>
+    </div>
+
+    <script>
+        // Character counter
+        const textInput = document.getElementById('textInput');
+        const charCount = document.querySelector('.char-count .count');
+        
+        textInput.addEventListener('input', () => {
+            const count = textInput.value.length;
+            charCount.textContent = count;
+            
+            if (count > 4500) {
+                charCount.style.color = 'var(--warning-color)';
+            } else if (count > 4800) {
+                charCount.style.color = 'var(--danger-color)';
+            } else {
+                charCount.style.color = 'var(--primary-color)';
+            }
+        });
+
+        // Form submission
+        const flashcardForm = document.getElementById('flashcardForm');
+        const generateBtn = document.getElementById('generateBtn');
+
+        flashcardForm.addEventListener('submit', (e) => {
+            const text = textInput.value.trim();
+            
+            if (!text) {
+                e.preventDefault();
+                showToast('error', 'Error', 'Please enter some text to generate flashcards');
+                return;
+            }
+
+            if (text.length < 50) {
+                e.preventDefault();
+                showToast('info', 'Info', 'Please enter at least 50 characters for better results');
+                return;
+            }
+
+            // Show loading state
+            generateBtn.classList.add('loading');
+            generateBtn.querySelector('.btn-text').innerHTML = '<i class="fas fa-cog fa-spin"></i> Generating...';
+            
+            // Simulate processing (remove this in production)
+            setTimeout(() => {
+                generateBtn.classList.remove('loading');
+                generateBtn.querySelector('.btn-text').innerHTML = '<i class="fas fa-sparkles"></i> Generate Flashcards';
+            }, 2000);
+        });
+
+        // Text formatting functions
+        function formatText(format) {
+            const start = textInput.selectionStart;
+            const end = textInput.selectionEnd;
+            const selectedText = textInput.value.substring(start, end);
+            
+            if (selectedText) {
+                let formattedText = '';
+                if (format === 'bold') {
+                    formattedText = `**${selectedText}**`;
+                } else if (format === 'italic') {
+                    formattedText = `*${selectedText}*`;
+                }
+                
+                textInput.value = textInput.value.substring(0, start) + formattedText + textInput.value.substring(end);
+                textInput.focus();
+                textInput.setSelectionRange(start, start + formattedText.length);
+                
+                // Update character count
+                charCount.textContent = textInput.value.length;
+            }
+        }
+
+        function clearText() {
+            textInput.value = '';
+            charCount.textContent = '0';
+            textInput.focus();
+            showToast('info', 'Cleared', 'Text has been cleared');
+        }
+
+        function clearAll() {
+            if (confirm('Are you sure you want to clear all content?')) {
+                clearText();
+            }
+        }
+
+        async function copyText() {
+            try {
+                await navigator.clipboard.writeText(textInput.value);
+                showToast('success', 'Copied', 'Text copied to clipboard');
+            } catch (err) {
+                showToast('error', 'Error', 'Failed to copy text');
+            }
+        }
+
+        async function pasteText() {
+            try {
+                const text = await navigator.clipboard.readText();
+                textInput.value = text;
+                charCount.textContent = text.length;
+                showToast('success', 'Pasted', 'Text pasted successfully');
+            } catch (err) {
+                showToast('error', 'Error', 'Failed to paste text');
+            }
+        }
+
+        // Sample texts
+        const sampleTexts = {
+            biology: "The cell is the basic structural and functional unit of all living organisms. Cells are divided into two main categories: prokaryotic and eukaryotic. Prokaryotic cells, found in bacteria and archaea, lack a nucleus and membrane-bound organelles. Eukaryotic cells, found in plants, animals, fungi, and protists, have a true nucleus and various organelles. The cell membrane regulates the passage of substances in and out of the cell. Mitochondria produce ATP through cellular respiration, while chloroplasts in plant cells conduct photosynthesis. The nucleus contains DNA, which carries genetic information.",
+            
+            history: "The Renaissance was a period of cultural rebirth that began in Italy in the 14th century and spread throughout Europe. This era marked the transition from medieval to modern times, characterized by renewed interest in classical learning, art, and science. Key figures include Leonardo da Vinci, who epitomized the Renaissance ideal of the universal genius, and Michelangelo, whose works in the Sistine Chapel represent the pinnacle of Renaissance art. The invention of the printing press by Gutenberg in 1440 revolutionized the spread of knowledge. Humanism emerged as a philosophical movement emphasizing human potential and achievements.",
+            
+            chemistry: "Chemical bonds are forces that hold atoms together in molecules. There are three main types: ionic bonds, covalent bonds, and metallic bonds. Ionic bonds form between metals and nonmetals through the transfer of electrons, creating positively and negatively charged ions. Covalent bonds involve the sharing of electron pairs between atoms, typical in organic compounds. Metallic bonds occur in metals, where electrons are delocalized among a lattice of positive ions. The strength of chemical bonds determines the physical and chemical properties of substances. Bond energy is the energy required to break a bond, while bond length is the distance between bonded nuclei.",
+            
+            physics: "Newton's Laws of Motion form the foundation of classical mechanics. The First Law states that an object remains at rest or in uniform motion unless acted upon by an external force. The Second Law relates force, mass, and acceleration through the equation F = ma. The Third Law states that for every action, there is an equal and opposite reaction. These laws explain phenomena from falling apples to planetary orbits. The law of universal gravitation describes the attractive force between masses, proportional to the product of their masses and inversely proportional to the square of the distance between them."
+        };
+
+        function loadSample(topic) {
+            const text = sampleTexts[topic];
+            textInput.value = text;
+            charCount.textContent = text.length;
+            textInput.focus();
+            showToast('success', 'Sample Loaded', `${topic.charAt(0).toUpperCase() + topic.slice(1)} sample text loaded`);
+        }
+
+        // Toast notification function
+        function showToast(type, title, message) {
+            const toast = document.getElementById('toast');
+            const toastIcon = toast.querySelector('.toast-icon');
+            const toastTitle = toast.querySelector('.toast-title');
+            const toastMessage = toast.querySelector('.toast-message');
+            
+            toast.className = `toast ${type}`;
+            
+            if (type === 'success') {
+                toastIcon.className = 'toast-icon fas fa-check-circle';
+            } else if (type === 'error') {
+                toastIcon.className = 'toast-icon fas fa-exclamation-circle';
+            } else if (type === 'info') {
+                toastIcon.className = 'toast-icon fas fa-info-circle';
+            }
+            
+            toastTitle.textContent = title;
+            toastMessage.textContent = message;
+            
+            toast.classList.add('show');
+            
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, 3000);
+        }
+
+        // Auto-save functionality
+        let autoSaveTimer;
+        textInput.addEventListener('input', () => {
+            clearTimeout(autoSaveTimer);
+            autoSaveTimer = setTimeout(() => {
+                localStorage.setItem('flashcardDraft', textInput.value);
+            }, 1000);
+        });
+
+        // Load draft on page load
+        window.addEventListener('load', () => {
+            const draft = localStorage.getItem('flashcardDraft');
+            if (draft && draft.length > 0) {
+                textInput.value = draft;
+                charCount.textContent = draft.length;
+                showToast('info', 'Draft Restored', 'Previous content has been restored');
+            }
+        });
+
+        // Keyboard shortcuts
+        document.addEventListener('keydown', (e) => {
+            if (e.ctrlKey || e.metaKey) {
+                switch(e.key) {
+                    case 'b':
+                        e.preventDefault();
+                        formatText('bold');
+                        break;
+                    case 'i':
+                        e.preventDefault();
+                        formatText('italic');
+                        break;
+                    case 'Enter':
+                        e.preventDefault();
+                        flashcardForm.dispatchEvent(new Event('submit'));
+                        break;
+                }
+            }
+        });
+    </script>
+</body>
+</html>
